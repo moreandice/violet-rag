@@ -1,28 +1,24 @@
-"""异步数据库引擎、会话工厂与启动建表。"""
+"""异步数据库引擎、会话工厂与启动建表。
 
-import logging
+注意：这里**不要**注册 ``pgvector.asyncpg.register_vector`` 编解码器。
+本项目的向量列使用 ``pgvector.sqlalchemy.Vector``，它在绑定参数时会把 ``list[float]``
+序列化成 ``'[0.1,0.2,...]'`` 文本再交给驱动；若同时给 asyncpg 注册了 vector codec，
+asyncpg 会要求参数必须是 list / ndarray，直接抛
+``DataError: invalid input for query argument ... (expected list or ndarray)``，
+表现为 ``search_kb`` 的 cosine_distance 检索全部失败（单行 INSERT 也会失败）。
+两者只能选其一：本项目沿用 SQLAlchemy 的文本绑定，读回时由 Vector 的 result_processor
+还原成 ``list[float]``。
+"""
 
-from pgvector.asyncpg import register_vector
-from sqlalchemy import event, text
+from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 from app.core.config import get_settings
 from app.db.base import Base
 
-logger = logging.getLogger(__name__)
-
 settings = get_settings()
 engine = create_async_engine(settings.database_url, pool_pre_ping=True)
 async_session_factory = async_sessionmaker(engine, expire_on_commit=False, class_=AsyncSession)
-
-
-@event.listens_for(engine.sync_engine, "connect")
-def _register_pgvector_codec(dbapi_connection, _connection_record) -> None:
-    """让 asyncpg 能把 list[float] 直接绑定为 pgvector 的 vector。"""
-    try:
-        dbapi_connection.run_async(register_vector)
-    except Exception:  # 扩展还没建时由 init_db 兜底；不让连接本身失败
-        logger.warning("pgvector 类型编解码器注册失败（若首次启动请确认扩展已启用）", exc_info=True)
 
 
 async def get_db():

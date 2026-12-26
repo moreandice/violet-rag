@@ -52,6 +52,17 @@ def test_refusal_heuristic() -> None:
     assert is_refusal("根据员工手册，年假为 7 天。[chunk:3]") is False
 
 
+def test_verbose_refusal_is_still_refusal() -> None:
+    answer = (
+        "检索结果中未发现关于通勤班车的任何信息。所有返回的片段均涉及考勤、请假、薪酬福利与差旅报销，"
+        "没有通勤交通条款，也没有班车路线、发车时间或站点安排。接着又检查了办公行政与员工关怀章节，"
+        "仍没有相关描述。因此根据当前文档无法确认公司是否提供通勤班车及具体路线，"
+        "建议查阅公司行政制度、员工交通福利说明，或直接联系行政部核实最新的班车路线与发车时间安排。"
+    )
+    assert len(answer) > 160
+    assert is_refusal(answer) is True
+
+
 def test_citation_hit_matches_evidence_text() -> None:
     citations = [{"text": "一线城市每人每晚不超过 600 元", "snippet": ""}]
     assert citation_hit(citations, ["600 元"]) is True

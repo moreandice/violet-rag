@@ -35,17 +35,23 @@ EXPECTED_TOTAL = 60
 EXPECTED_ANSWERABLE = 40
 EXPECTED_UNANSWERABLE = 20
 
+# 拒答话术关键词（不限制回答长度：模型常先给检索结论，再明确写“无法确认”）。
 REFUSAL_PATTERNS = (
     "未提及",
     "没有提及",
     "未找到",
     "没有找到",
+    "未发现",
+    "没有发现",
+    "未包含",
+    "未提供",
+    "未明确说明",
     "无法回答",
     "无法确认",
     "不能确认",
     "无法确定",
+    "无法判断",
     "没有相关",
-    "未包含",
     "资料中没有",
     "文档中没有",
     "知识库中未",
@@ -372,10 +378,9 @@ def stream_question(
 
 
 def is_refusal(answer: str) -> bool:
+    """按拒答话术判定。详细拒答（先复述检索结果、再明确无法确认）同样算拒答。"""
     text = answer or ""
-    has_marker = any(pattern in text for pattern in REFUSAL_PATTERNS)
-    short = len(text.strip()) <= 160
-    return has_marker and short
+    return any(pattern in text for pattern in REFUSAL_PATTERNS)
 
 
 def citation_hit(citations: list[dict[str, Any]], terms: list[str]) -> bool:
@@ -592,7 +597,7 @@ def render_full_report(
     lines.append("")
     lines.append("## 说明")
     lines.append("")
-    lines.append("- 拒答判定为启发式（拒答话术且回答不超过 160 字），仅作参考，不等同于人工审核。")
+    lines.append("- 拒答判定为关键词启发式（检测“无法确认 / 未提及 / 未找到”等拒答话术，不限制回答长度），仅作参考，不等同于人工审核。")
     lines.append("- Judge 使用 `CHAT_MODEL` 自身评审，存在同源偏差；写简历时建议同时标注口径。")
     lines.append("- 所有数字均来自本次实跑，明细逐题保存在 `eval/reports/latest.jsonl`。")
     lines.append("")

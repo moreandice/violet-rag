@@ -4,7 +4,7 @@ Agentic RAG 文档问答 Agent：上传文档 → LLM 自主决定「查不查 /
 
 项目定位是 **Agent 全栈作品**：核心在 LangChain + LangGraph 的 Agent 循环，同时具备完整的 FastAPI 后端、Vue 3 四页面、评测体系和 Docker Compose 部署文件。
 
-> 当前状态：**本地可验证的全栈实现已完成**。后端单元测试、Python 编译检查、Vue 类型检查与生产构建、评测数据集 dry-run 均已实跑通过；当前机器没有 Docker / WSL，也没有真实模型 API Key，因此 **真实 LLM 端到端问答、真实评测指标和容器部署尚未实跑**。具体见「验收状态」。
+> 当前状态（2026-12-26）：**已完成真实环境验收**。Docker Compose 四容器全部 healthy；PostgreSQL 17 + pgvector 建表、HNSW 检索与后台文档解析实跑通过；真实百炼模型（qwen-plus + text-embedding-v4）60 题全量评测请求错误 0/60、引用证据命中 40/40、Judge 38 correct + 2 partial、不可答题拒答 20/20（关键词启发式口径）。浏览器级 Playwright E2E 尚未补；未做公网部署。具体见「验收状态」。
 
 ## 架构
 
@@ -95,7 +95,7 @@ violet-rag/
 │   │   ├── schemas/           # Pydantic 请求与响应
 │   │   ├── services/          # 文档解析切块、embedding、pgvector 检索、Redis、SSE
 │   │   └── main.py
-│   ├── tests/                 # 27 个离线测试
+│   ├── tests/                 # 30 个离线测试（含 pgvector 绑定与长拒答回归）
 │   └── pyproject.toml
 ├── frontend/
 │   ├── src/
@@ -112,7 +112,7 @@ violet-rag/
 │   ├── dataset/qa.jsonl       # 60 题（40 可答 + 20 不可答）
 │   ├── harness.py             # dry-run / 端到端评测 / 报告生成
 │   ├── judge.py               # 独立裁判提示词与 JSON 解析
-│   └── reports/latest.md      # 当前为 dry-run 报告（不含虚假指标）
+│   └── reports/latest.md      # 2026-12-26 真实 60 题端到端评测报告
 ├── docker/
 │   ├── backend/Dockerfile
 │   ├── frontend/Dockerfile
@@ -274,7 +274,7 @@ SSE 事件顺序与含义：
 |---|---|
 | 引用证据命中率 | 可答题中，返回引用的 `snippet/text` 至少命中该题一个 `evidence_terms` 的比例 |
 | Judge 正确率 | 可答题由 LLM Judge 按 `correct / partial / incorrect` 判定的分布（必须配置 `CHAT_*`） |
-| 不可答题拒答准确率 | 不可答题中出现拒答标记且回答较短的比例；该指标为启发式，需结合逐题明细人工抽查 |
+| 不可答题拒答准确率 | 不可答题中出现拒答话术（如“无法确认 / 未提及 / 未找到”）的比例；关键词启发式，不限制回答长度，需结合逐题明细人工抽查 |
 | 可答题误拒答率 | 可答题被同一拒答启发式判为拒答的比例 |
 | 请求错误数 | HTTP 异常或 SSE `error` 事件数量 |
 | 首字延迟 P50 / P95 | 请求发起到首个 token 的毫秒数（优先用服务端 `done.first_token_ms`，缺失时用客户端观测） |
@@ -298,13 +298,13 @@ python -m eval.harness --base-url http://127.0.0.1:8000 --limit 5 --no-judge
 - 汇总报告：`eval/reports/latest.md`
 - 逐题明细：`eval/reports/latest.jsonl`（已 gitignore，不入库）
 
-当前仓库中的 `eval/reports/latest.md` 是 **dry-run 报告**：只写了 60 题结构校验和证据词可溯源 40/40，端到端指标标为「未运行」，不含任何编造的百分比或延迟数字。
+当前仓库中的 `eval/reports/latest.md` 是 **2026-12-26 真实端到端评测报告**（qwen-plus + text-embedding-v4，60 题，总耗时 255.9 秒）：引用证据命中 **40/40（100%）**；Judge **38 correct + 2 partial**（正确率 95%，incorrect 0）；不可答题拒答 **20/20（100%，关键词启发式）**；可答题误拒答 **0/40**；请求错误 **0/60**；首字延迟 P50 **437 ms** / P95 856 ms；端到端延迟 P50 3057 ms / P95 6475 ms；平均 Agent 工具步数 1.00。
 
 评测局限（写简历/面试时必须如实说明）：
 
 - 语料和题目规模小，适合展示评测方法，不等同于生产基准。
 - Judge 默认使用 `CHAT_MODEL` 本身，存在同源偏差；更严谨的做法是换独立裁判模型并做人工抽查。
-- 拒答识别是关键词启发式，可能把“先拒答后补充说明”的答案判错。
+- 拒答识别是关键词启发式（已去掉 160 字长度限制，但仍属启发式）；语义级拒答建议人工抽查或用独立 Judge 复核。
 - 每个问题在评测中新建会话，主要衡量单轮问答；多轮追问需要另加测试集。
 
 ## 部署说明
@@ -320,47 +320,51 @@ python -m eval.harness --base-url http://127.0.0.1:8000 --limit 5 --no-judge
 
 Nginx 关键配置：`/api/chat/stream` 关闭 `proxy_buffering` / `proxy_cache`、延长读写超时；`try_files ... /index.html` 支持 Vue Router history 模式。
 
-## 验收状态（2026-12-26）
+## 验收状态（2026-12-26 真实环境）
 
 | 检查项 | 结果 | 说明 |
 |---|---|---|
 | Python 语法检查 `compileall` | 通过 | `backend/app`、`eval` 无语法错误 |
-| 后端离线测试 `pytest` | **27 passed** | 覆盖安全/JWT、健康检查、切块、SSE/引用、Agent 图（search/read/max steps/stream）、评测数据与 Judge 解析 |
+| 后端离线测试 `pytest` | **30 passed** | 覆盖安全/JWT、健康检查、切块、SSE/引用、Agent 图（search/read/max steps/stream）、评测数据与 Judge 解析、pgvector 绑定护栏、长拒答识别 |
 | 前端类型检查 `pnpm typecheck` | 通过 | `vue-tsc --noEmit` |
 | 前端生产构建 `pnpm build` | 通过 | 1660 modules transformed；产物在 `frontend/dist`（不提交） |
-| 前端干净依赖安装 | 通过 | 在空目录复制 manifest/lockfile 后 `pnpm install --frozen-lockfile` 成功 |
-| 评测集 dry-run | 通过 | 60 题（40 可答 / 20 不可答）；证据词可溯源 40/40 |
-| Docker Compose 真实启动 | **未运行** | 当前机器未安装 Docker / WSL；仅完成 Dockerfile、Nginx、Compose 与静态核对 |
-| 真实 LLM 端到端问答 | **未运行** | 当前没有 `.env` 与模型 API Key |
-| 浏览器 E2E / 真库集成测试 | **未运行** | 需要先起 PostgreSQL + pgvector、Redis、FastAPI；当前测试以离线单测为主 |
+| Docker Compose 真实启动 | **4/4 healthy** | Docker Desktop 29.10.2 + Compose v5.8.1；`db / redis / app / web` 全部 healthy |
+| 数据库与扩展 | 通过 | PostgreSQL 17 + pgvector：`vector` / `pg_trgm` 已启用；6 张表；`chunks.embedding = vector(1024)`；HNSW 索引存在 |
+| 健康检查与前端入口 | 通过 | `GET /health` 返回 200；`http://127.0.0.1:8080/` 返回 200；Nginx 反代 `/health` 与 `/api/` 正常 |
+| 真实 LLM 端到端评测 | **通过** | 2026-12-26，qwen-plus + text-embedding-v4，60 题全量耗时 255.9 秒，请求错误 **0/60** |
+| 评测指标 | 实测 | 引用证据命中 **40/40（100%）**；Judge **38 correct + 2 partial**（正确率 95%，incorrect 0）；不可答拒答 **20/20（100%，关键词启发式）**；可答误拒答 **0/40**；首字延迟 P50 **437 ms** / P95 856 ms；端到端 P50 3057 ms / P95 6475 ms；平均 Agent 工具步数 1.00 |
+| 浏览器级 Playwright E2E | **未运行** | 已完成 HTTP/API 级真实联调与评测；未做浏览器自动化截图/录屏 |
 
-因此，当前可以确认的是「代码、离线测试、前端构建、评测数据校验已完成」；**不能**声称「已上线」「真实问答已跑通」或填写任何未经实跑的评测指标。
+结论：代码、单测、前端构建、Docker 四容器、真实数据库/向量检索、真实百炼模型 E2E 与 60 题评测均已实跑通过。尚未做公网部署，不能声称「已上线」；浏览器级 E2E 仍是后续项。
+
+## 真实联调修复记录
+
+- **pgvector 绑定冲突**：`pgvector.sqlalchemy.Vector` 会把向量序列化为文本，而 `register_vector` 的 asyncpg codec 只接受 list/ndarray，导致检索 SQL 报 `expected list or ndarray`。已移除 codec 注册（二者只能选其一），并加 `backend/tests/test_db_vector_binding.py` 回归护栏。
+- **拒答统计误判**：原 harness 要求拒答回答不超过 160 字，导致模型「先复述检索结果、再明确无法确认」的详细拒答被记为未拒答（首轮误报 35%）。已改为不限制长度的关键词判定并补测试；修正后不可答题拒答 20/20。
+- **国内网络构建**：Dockerfile 已配置 pip 阿里云源与 npm npmmirror；镜像可用 AWS ECR Public 同 digest 源拉取。
 
 ## 已知限制
 
-- 真实数据库路径（pgvector asyncpg codec 注册、建表、HNSW 查询、后台文档解析）还没有在 PostgreSQL 实例上跑过；首次 `docker compose up` 后应优先验证。
+- pgvector 绑定约定：使用 SQLAlchemy `Vector` 时不要注册 asyncpg vector codec；`backend/tests/test_db_vector_binding.py` 已守护该约束。
 - 文档后台任务使用 FastAPI `BackgroundTasks`：进程重启时处于 `pending/processing` 的任务不会自动恢复，也没有独立重试队列；生产化可换 Celery/ARQ。
 - 表结构由 `Base.metadata.create_all` 创建，没有 Alembic 迁移；`EMBED_DIMENSION` 变更需要重建 `chunks`。
 - 检索为纯向量 top-k，没有混合检索、rerank；PDF 仅支持可提取文本，扫描件需要 OCR。
 - 评测的拒答判断是关键词启发式，Judge 与问答默认同模型，存在同源偏差；当前数据集只有 60 题、单轮问答。
 - 前端构建有 chunk > 500 kB 警告，来自 Element Plus 全量引入；不影响功能，后续可改为按需引入。
 - 没有限流、配额、多租户/RBAC、对象存储；本地演示可以，公网生产部署前应补齐。
-- 前端只做了类型检查和生产构建，尚未做浏览器级 Playwright E2E；Vue 页面与真实 API 的联调需在 Docker 启动后走一遍。
+- 前端已通过类型检查与生产构建并随 Nginx 容器提供服务；尚未做浏览器级 Playwright E2E。
 
-## 需要你手动完成的步骤
+## 后续可选增强（不影响当前可演示性）
 
-1. 安装 WSL2 与 Docker Desktop，确认 `docker version` 的 Client / Server 都有输出。
-2. 复制 `.env.example` 为 `.env`，填写 `CHAT_*` 与 `EMBED_*`；注意 `EMBED_DIMENSION` 与模型一致。不要提交 `.env`，也不要把 Key 贴到聊天里。
-3. 启动：`docker compose up -d --build`，确认 `db / redis / app / web` 健康，打开 `http://localhost:8080`。
-4. 注册账号 → 上传 `eval/corpus` 下两份文档 → 等状态为 ready → 在问答页提问，确认流式 token、工具轨迹、引用原文和拒答都正常。
-5. 生成真实评测报告：`python -m eval.harness --base-url http://127.0.0.1:8000`；查看 `eval/reports/latest.md` 与 `latest.jsonl`，人工抽查低分题。
-6. 截取登录/文档库/上传/问答（含引用和轨迹）截图，录一段 1–2 分钟 demo；如部署公网，再把访问地址补进简历。
-7. 只有完成第 5 步后，才把真实数字填进简历模板；未完成就保持 `__`，不要编造。
+1. 浏览器级 Playwright E2E：覆盖注册/登录、上传、流式问答、引用弹层与停止生成。
+2. 演示素材：截取四个页面与评测报告，录 1–2 分钟 demo；公网部署前更换 `JWT_SECRET`、数据库密码并配置 HTTPS。
+3. 评测增强：换独立裁判模型复核 Judge；扩充多轮、多文档、跨文档冲突与权限隔离测试。
+4. 生产化：Alembic 迁移、Celery/ARQ 异步任务、限流/配额、混合检索 + rerank、对象存储。
 
-## 简历写法模板（数字留空，实跑后再填）
+## 简历写法（按 2026-12-26 实测）
 
 - 独立完成 **Agentic RAG 文档问答 Agent** 全栈项目：FastAPI + PostgreSQL/pgvector + Redis + **LangChain / LangGraph（StateGraph + bind_tools Function Calling）** + SSE + Vue 3 四页面 + Docker Compose/Nginx；实现 JWT 鉴权、文档 SHA-256 幂等、异步解析切块、引用回溯与逐步 trace。
-- 让模型自主决定是否检索、改写重查与拒答；后端只保留本轮 evidence 中真实存在的 `[chunk:ID]` 引用。自建 60 题（40 可答 / 20 不可答）评测集，一键生成报告：引用证据命中率 __%、Judge 正确率 __%、不可答题拒答准确率 __%、首字延迟 P50 __ ms。
+- 让模型自主决定是否检索、改写重查与拒答；后端只保留本轮 evidence 中真实存在的 `[chunk:ID]` 引用。自建 60 题（40 可答 / 20 不可答）评测集，一键生成报告：真实端到端实测引用证据命中率 100%（40/40）、Judge 38/40 correct + 2 partial（同源 qwen-plus 自评）、不可答题拒答 20/20（关键词启发式口径）、请求错误 0/60、首字延迟 P50 437 ms。
 - 工程化：Redis 会话缓存与上传锁（故障自动降级）、`request_id` JSON 结构化日志、Nginx 针对 SSE 关闭缓冲、Docker 多服务健康检查与前端多阶段构建。
 
 面试时重点讲清：为什么用 LangGraph 显式状态机而不是黑盒 Agent、步数上限与强制收口、引用校验如何防伪、Redis 缓存一致性与降级、评测集如何避免自欺、SSE 经过 Nginx 为什么会卡以及如何排查。

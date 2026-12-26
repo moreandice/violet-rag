@@ -2,6 +2,9 @@
 FROM node:22-alpine AS build
 
 WORKDIR /web
+# 国内网络下使用 npmmirror，加速 corepack 下载 pnpm 及依赖安装
+ENV COREPACK_NPM_REGISTRY=https://registry.npmmirror.com \
+    npm_config_registry=https://registry.npmmirror.com
 RUN corepack enable
 
 COPY frontend/package.json frontend/pnpm-lock.yaml frontend/pnpm-workspace.yaml ./
