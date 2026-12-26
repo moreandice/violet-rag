@@ -1,0 +1,19 @@
+# 构建上下文不需要的内容（减小镜像构建上下文体积）
+.git
+.gitignore
+.inspect
+.venv
+venv
+**/__pycache__
+**/*.pyc
+.pytest_cache
+frontend/node_modules
+frontend/dist
+data
+logs
+*.log
+.env
+.env.*
+!.env.example
+eval/reports/latest.jsonl
+docs

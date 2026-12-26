@@ -33,6 +33,56 @@ services:
       timeout: 3s
       retries: 10
 
+  app:
+    build:
+      context: .
+      dockerfile: docker/backend/Dockerfile
+    container_name: violet-app
+    environment:
+      APP_ENV: ${APP_ENV:-dev}
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-violet}:${POSTGRES_PASSWORD:-violet_dev_password}@db:5432/${POSTGRES_DB:-violet}
+      REDIS_URL: redis://redis:6379/0
+      CHAT_BASE_URL: ${CHAT_BASE_URL:-}
+      CHAT_API_KEY: ${CHAT_API_KEY:-}
+      CHAT_MODEL: ${CHAT_MODEL:-}
+      EMBED_BASE_URL: ${EMBED_BASE_URL:-}
+      EMBED_API_KEY: ${EMBED_API_KEY:-}
+      EMBED_MODEL: ${EMBED_MODEL:-}
+      EMBED_DIMENSION: ${EMBED_DIMENSION:-1536}
+      CHUNK_SIZE: ${CHUNK_SIZE:-500}
+      CHUNK_OVERLAP: ${CHUNK_OVERLAP:-80}
+      AGENT_MAX_STEPS: ${AGENT_MAX_STEPS:-3}
+      RETRIEVER_TOP_K: ${RETRIEVER_TOP_K:-5}
+      CHAT_HISTORY_MESSAGES: ${CHAT_HISTORY_MESSAGES:-8}
+      UPLOAD_MAX_MB: ${UPLOAD_MAX_MB:-20}
+      JWT_SECRET: ${JWT_SECRET:-dev-secret-change-me}
+      JWT_EXPIRE_MINUTES: ${JWT_EXPIRE_MINUTES:-1440}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173}
+      DATA_DIR: /data
+    ports:
+      - "8000:8000"
+    volumes:
+      - appdata:/data
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      dockerfile: docker/frontend/Dockerfile
+    container_name: violet-web
+    ports:
+      - "8080:80"
+    depends_on:
+      app:
+        condition: service_healthy
+    restart: unless-stopped
+
 volumes:
   pgdata:
   redisdata:
+  appdata:

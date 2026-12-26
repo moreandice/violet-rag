@@ -15,6 +15,7 @@ from app.agents import (
     build_initial_state,
     build_kb_tools,
     run_agent,
+    stream_agent,
 )
 
 
@@ -141,3 +142,41 @@ def test_direct_answer_without_tools() -> None:
     assert result.evidence == []
     assert result.traces == []
     assert retriever.search_calls == []
+
+def test_stream_agent_emits_traces_tokens_and_result() -> None:
+    chunk = RetrievedChunk(
+        chunk_id=7,
+        document_id=1,
+        filename="员工手册.md",
+        seq=2,
+        page_no=3,
+        text="正式员工每年享有 5 天带薪年假。",
+        score=0.91,
+    )
+    retriever = FakeRetriever([chunk])
+    model = ScriptedChatModel(
+        responses=[
+            _tool_call("search_kb", {"query": "年假", "top_k": 3}, "call_1"),
+            AIMessage(content="正式员工每年有 5 天带薪年假。[chunk:7]"),
+        ]
+    )
+    graph = build_agent_graph(model, build_kb_tools(retriever), max_steps=3)
+    state = build_initial_state("年假有几天？", system_prompt=AGENT_SYSTEM_PROMPT)
+
+    async def collect() -> list[dict[str, Any]]:
+        return [event async for event in stream_agent(graph, state)]
+
+    events = asyncio.run(collect())
+    kinds = [event["type"] for event in events]
+
+    assert kinds.count("trace") == 1
+    assert kinds[-1] == "result"
+    assert kinds.count("token") >= 1
+    streamed = "".join(event["text"] for event in events if event["type"] == "token")
+    assert streamed == "正式员工每年有 5 天带薪年假。[chunk:7]"
+
+    result = events[-1]["result"]
+    assert result.answer == streamed
+    assert result.steps == 1
+    assert [item["chunk_id"] for item in result.evidence] == [7]
+    assert result.traces[0]["tool"] == "search_kb"

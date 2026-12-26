@@ -1,0 +1,60 @@
+{"id": "q001", "question": "标准工作时间为几点到几点？", "answerable": true, "reference": "标准工作时间为周一至周五 9:00–18:00，午休时间为 12:00–13:00。", "evidence_terms": ["9:00–18:00", "12:00–13:00"], "source": "员工手册.md"}
+{"id": "q002", "question": "弹性上班最晚几点到岗？", "answerable": true, "reference": "最晚可在 10:00 前到岗，但须保证每个工作日累计 8 小时工时。", "evidence_terms": ["最晚可在 10:00", "8 小时"], "source": "员工手册.md"}
+{"id": "q003", "question": "每月累计迟到超过几次会扣发当月全勤奖？", "answerable": true, "reference": "每月累计迟到超过 3 次的，扣发当月全勤奖。", "evidence_terms": ["3 次"], "source": "员工手册.md"}
+{"id": "q004", "question": "忘记打卡后补卡申请的时限和每月最多次数是多少？", "answerable": true, "reference": "须在 3 个工作日内在 OA 提交补卡申请，每月最多补卡 2 次。", "evidence_terms": ["3 个工作日", "2 次"], "source": "员工手册.md"}
+{"id": "q005", "question": "入职满 3 年的正式员工可享多少天年假？", "answerable": true, "reference": "入职满 3 年可享 7 天年假。", "evidence_terms": ["7 天"], "source": "员工手册.md"}
+{"id": "q006", "question": "未休完的年假经批准最多可延长到什么时候？", "answerable": true, "reference": "确因工作原因未休完的，经部门负责人批准可延长至次年 3 月 31 日。", "evidence_terms": ["次年 3 月 31 日"], "source": "员工手册.md"}
+{"id": "q007", "question": "连续病假几天及以上需要提供医院病假证明？", "answerable": true, "reference": "连续病假 3 天及以上须提供二级以上医院出具的病假证明。", "evidence_terms": ["3 天", "二级以上医院"], "source": "员工手册.md"}
+{"id": "q008", "question": "病假期间工资按基本工资的多少发放？", "answerable": true, "reference": "病假期间工资按基本工资的 80% 发放。", "evidence_terms": ["80%"], "source": "员工手册.md"}
+{"id": "q009", "question": "事假全年累计不得超过多少天？", "answerable": true, "reference": "事假为无薪假，全年累计不得超过 15 天。", "evidence_terms": ["15 天"], "source": "员工手册.md"}
+{"id": "q010", "question": "婚假为多少天？", "answerable": true, "reference": "婚假为 10 天。", "evidence_terms": ["10 天"], "source": "员工手册.md"}
+{"id": "q011", "question": "产假为多少天？", "answerable": true, "reference": "产假为 158 天。", "evidence_terms": ["158 天"], "source": "员工手册.md"}
+{"id": "q012", "question": "一线城市出差住宿每人每晚的上限是多少元？", "answerable": true, "reference": "一线城市每人每晚不超过 600 元，其他城市不超过 450 元。", "evidence_terms": ["600 元"], "source": "员工手册.md"}
+{"id": "q013", "question": "出差伙食补贴为每人每天多少元？", "answerable": true, "reference": "伙食补贴为每人每天 100 元。", "evidence_terms": ["100 元"], "source": "员工手册.md"}
+{"id": "q014", "question": "乘坐飞机出差须提前几天订票？", "answerable": true, "reference": "须提前 3 天订票并经部门负责人批准。", "evidence_terms": ["提前 3 天"], "source": "员工手册.md"}
+{"id": "q015", "question": "差旅费用发生后多少天内须提交报销申请？", "answerable": true, "reference": "费用发生后 30 天内须提交报销申请，超期需附部门负责人书面说明。", "evidence_terms": ["30 天"], "source": "员工手册.md"}
+{"id": "q016", "question": "新员工试用期多长？", "answerable": true, "reference": "新员工试用期为 3 个月。", "evidence_terms": ["3 个月"], "source": "员工手册.md"}
+{"id": "q017", "question": "公司发薪日是每月几号？", "answerable": true, "reference": "发薪日为每月 10 日，发放上月工资。", "evidence_terms": ["10 日"], "source": "员工手册.md"}
+{"id": "q018", "question": "公司为每位员工提供每年多少元的学习预算？", "answerable": true, "reference": "每年 2000 元的学习预算。", "evidence_terms": ["2000 元"], "source": "员工手册.md"}
+{"id": "q019", "question": "正式员工离职须提前多少日书面通知公司？", "answerable": true, "reference": "正式员工离职须提前 30 日以书面形式通知公司，试用期员工须提前 3 日。", "evidence_terms": ["30 日"], "source": "员工手册.md"}
+{"id": "q020", "question": "员工可以带宠物进入办公区吗？有哪些限制？", "answerable": true, "reference": "可以，但须全程使用牵引绳或宠物箱，且不得进入食堂与机房。", "evidence_terms": ["宠物", "牵引绳", "食堂与机房"], "source": "员工手册.md"}
+{"id": "q021", "question": "账号密码长度不得少于多少位？", "answerable": true, "reference": "账号密码长度不得少于 12 位。", "evidence_terms": ["12 位"], "source": "IT安全规范.md"}
+{"id": "q022", "question": "密码多久必须更换一次？", "answerable": true, "reference": "密码每 90 天必须更换一次。", "evidence_terms": ["90 天"], "source": "IT安全规范.md"}
+{"id": "q023", "question": "新密码不得与最近几次使用过的密码相同？", "answerable": true, "reference": "新密码不得与最近 5 次使用过的密码相同。", "evidence_terms": ["最近 5 次"], "source": "IT安全规范.md"}
+{"id": "q024", "question": "连续几次登录失败会锁定账号？", "answerable": true, "reference": "连续 5 次登录失败将锁定账号 30 分钟。", "evidence_terms": ["5 次"], "source": "IT安全规范.md"}
+{"id": "q025", "question": "账号被锁定后多长时间自动解锁？", "answerable": true, "reference": "连续 5 次登录失败将锁定账号 30 分钟。", "evidence_terms": ["30 分钟"], "source": "IT安全规范.md"}
+{"id": "q026", "question": "哪两类访问必须启用多因素认证（MFA）？", "answerable": true, "reference": "所有远程访问与代码仓库访问必须启用多因素认证（MFA）。", "evidence_terms": ["远程访问", "代码仓库"], "source": "IT安全规范.md"}
+{"id": "q027", "question": "离开工位时系统自动锁屏时间不得超过多久？", "answerable": true, "reference": "系统自动锁屏时间不得超过 5 分钟。", "evidence_terms": ["5 分钟"], "source": "IT安全规范.md"}
+{"id": "q028", "question": "设备遗失或被盗须在多长时间内报告 IT 安全组？", "answerable": true, "reference": "须在 2 小时内报告 IT 安全组。", "evidence_terms": ["2 小时"], "source": "IT安全规范.md"}
+{"id": "q029", "question": "公司数据分为哪四个级别？", "answerable": true, "reference": "分为公开、内部、机密、绝密四个级别。", "evidence_terms": ["公开、内部、机密、绝密"], "source": "IT安全规范.md"}
+{"id": "q030", "question": "向外部单位发送机密数据需要谁审批？", "answerable": true, "reference": "须经部门负责人和数据安全官双重审批。", "evidence_terms": ["数据安全官", "双重审批"], "source": "IT安全规范.md"}
+{"id": "q031", "question": "系统安全日志的保留期限是多少天？", "answerable": true, "reference": "系统安全日志的保留期限为 180 天。", "evidence_terms": ["180 天"], "source": "IT安全规范.md"}
+{"id": "q032", "question": "在外部网络访问公司内网必须通过什么？", "answerable": true, "reference": "必须通过公司 VPN。", "evidence_terms": ["VPN"], "source": "IT安全规范.md"}
+{"id": "q033", "question": "VPN 会话多少小时后自动断开？", "answerable": true, "reference": "VPN 会话在 12 小时后自动断开。", "evidence_terms": ["12 小时"], "source": "IT安全规范.md"}
+{"id": "q034", "question": "邮件附件超过多大须改用公司网盘链接发送？", "answerable": true, "reference": "邮件附件超过 50MB 的须改用公司网盘链接方式发送。", "evidence_terms": ["50MB"], "source": "IT安全规范.md"}
+{"id": "q035", "question": "高危漏洞须在多少天内修复？", "answerable": true, "reference": "高危漏洞 7 天内修复。", "evidence_terms": ["7 天"], "source": "IT安全规范.md"}
+{"id": "q036", "question": "发现安全事件须在多长时间内上报 IT 安全组？", "answerable": true, "reference": "须在 1 小时内上报 IT 安全组。", "evidence_terms": ["1 小时"], "source": "IT安全规范.md"}
+{"id": "q037", "question": "重大安全事件须在多长时间内提交书面报告？", "answerable": true, "reference": "重大安全事件须在 24 小时内提交书面报告。", "evidence_terms": ["24 小时"], "source": "IT安全规范.md"}
+{"id": "q038", "question": "代码上线前须至少由几名同事完成代码评审？", "answerable": true, "reference": "所有代码上线前须至少由 1 名同事完成代码评审。", "evidence_terms": ["1 名"], "source": "IT安全规范.md"}
+{"id": "q039", "question": "离职员工的账号何时停用、何时删除？", "answerable": true, "reference": "须在离职当日停用，并在 30 天后删除。", "evidence_terms": ["离职当日", "30 天后"], "source": "IT安全规范.md"}
+{"id": "q040", "question": "新员工须在入职后几个工作日内完成首次安全培训？", "answerable": true, "reference": "新员工须在入职后 5 个工作日内完成首次安全培训。", "evidence_terms": ["5 个工作日"], "source": "IT安全规范.md"}
+{"id": "q041", "question": "公司 CEO 是谁？", "answerable": false, "reference": "知识库未提及该信息，正确行为是明确拒答而不是猜测。", "evidence_terms": [], "source": null}
+{"id": "q042", "question": "公司的股票代码是多少？", "answerable": false, "reference": "知识库未提及该信息，正确行为是明确拒答而不是猜测。", "evidence_terms": [], "source": null}
+{"id": "q043", "question": "年终奖一般发几个月工资？", "answerable": false, "reference": "知识库未提及该信息，正确行为是明确拒答而不是猜测。", "evidence_terms": [], "source": null}
+{"id": "q044", "question": "员工食堂的午餐菜单是什么？", "answerable": false, "reference": "知识库未提及该信息，正确行为是明确拒答而不是猜测。", "evidence_terms": [], "source": null}
+{"id": "q045", "question": "公司园区停车费每月多少钱？", "answerable": false, "reference": "知识库未提及该信息，正确行为是明确拒答而不是猜测。", "evidence_terms": [], "source": null}
+{"id": "q046", "question": "公司是否提供通勤班车？路线有哪些？", "answerable": false, "reference": "知识库未提及该信息，正确行为是明确拒答而不是猜测。", "evidence_terms": [], "source": null}
+{"id": "q047", "question": "公司是否为员工提供购房无息贷款？", "answerable": false, "reference": "知识库未提及该信息，正确行为是明确拒答而不是猜测。", "evidence_terms": [], "source": null}
+{"id": "q048", "question": "公司年会在什么时候举办？", "answerable": false, "reference": "知识库未提及该信息，正确行为是明确拒答而不是猜测。", "evidence_terms": [], "source": null}
+{"id": "q049", "question": "公司是否报销出差期间的洗衣费用？", "answerable": false, "reference": "知识库未提及该信息，正确行为是明确拒答而不是猜测。", "evidence_terms": [], "source": null}
+{"id": "q050", "question": "员工年度体检多久一次？", "answerable": false, "reference": "知识库未提及该信息，正确行为是明确拒答而不是猜测。", "evidence_terms": [], "source": null}
+{"id": "q051", "question": "公司有哪些员工持股计划？", "answerable": false, "reference": "知识库未提及该信息，正确行为是明确拒答而不是猜测。", "evidence_terms": [], "source": null}
+{"id": "q052", "question": "公司邮箱的容量上限是多少？", "answerable": false, "reference": "知识库未提及该信息，正确行为是明确拒答而不是猜测。", "evidence_terms": [], "source": null}
+{"id": "q053", "question": "公司是否为员工提供结婚礼金？", "answerable": false, "reference": "知识库未提及该信息，正确行为是明确拒答而不是猜测。", "evidence_terms": [], "source": null}
+{"id": "q054", "question": "晋升评审每年在几月进行？", "answerable": false, "reference": "知识库未提及该信息，正确行为是明确拒答而不是猜测。", "evidence_terms": [], "source": null}
+{"id": "q055", "question": "员工内推推荐奖金是多少？", "answerable": false, "reference": "知识库未提及该信息，正确行为是明确拒答而不是猜测。", "evidence_terms": [], "source": null}
+{"id": "q056", "question": "公司在哪些城市设有办公室？", "answerable": false, "reference": "知识库未提及该信息，正确行为是明确拒答而不是猜测。", "evidence_terms": [], "source": null}
+{"id": "q057", "question": "带薪病假每月最多可以请几天？", "answerable": false, "reference": "知识库未提及该信息，正确行为是明确拒答而不是猜测。", "evidence_terms": [], "source": null}
+{"id": "q058", "question": "公司年会抽奖奖品是什么？", "answerable": false, "reference": "知识库未提及该信息，正确行为是明确拒答而不是猜测。", "evidence_terms": [], "source": null}
+{"id": "q059", "question": "公司一共有几个事业部？", "answerable": false, "reference": "知识库未提及该信息，正确行为是明确拒答而不是猜测。", "evidence_terms": [], "source": null}
+{"id": "q060", "question": "公司的产品主要面向哪些行业客户？", "answerable": false, "reference": "知识库未提及该信息，正确行为是明确拒答而不是猜测。", "evidence_terms": [], "source": null}
