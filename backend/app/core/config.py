@@ -21,6 +21,7 @@ class Settings(BaseSettings):
     app_env: str = "dev"
 
     database_url: str = "postgresql+asyncpg://violet:violet_dev_password@localhost:5432/violet"
+    redis_url: str = "redis://localhost:6379/0"
 
     # 对话模型（OpenAI 兼容 chat/completions）
     chat_base_url: str = ""
@@ -31,6 +32,10 @@ class Settings(BaseSettings):
     embed_base_url: str = ""
     embed_api_key: str = ""
     embed_model: str = ""
+
+    # 鉴权
+    jwt_secret: str = "dev-secret-change-me"
+    jwt_expire_minutes: int = 1440
 
 
 @lru_cache
