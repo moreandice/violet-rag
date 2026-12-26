@@ -33,3 +33,6 @@ logs/
 .DS_Store
 
 eval/reports/latest.jsonl
+
+# 个人材料（简历等，不公开）
+docs/private/
