@@ -33,6 +33,9 @@ def build_embedding_model(settings: Settings | None = None) -> OpenAIEmbeddings:
         model=cfg.embed_model,
         base_url=cfg.embed_base_url,
         api_key=cfg.embed_api_key,
+        # 默认 True 会先用 tiktoken 分词并把 token id 数组作为 input 发送，
+        # 只有 OpenAI 官方端点接受；百炼 / 硅基流动等兼容端点要求字符串 input。
+        check_embedding_ctx_length=False,
     )
 
 

@@ -32,6 +32,8 @@ def test_build_chat_and_embedding_models() -> None:
     assert chat.openai_api_base == "http://127.0.0.1:9999/v1"
     assert embeddings.model == "test-embed"
     assert embeddings.openai_api_base == "http://127.0.0.1:9999/v1"
+    # 兼容端点只接受字符串 input，不能走 tiktoken token id 分支
+    assert embeddings.check_embedding_ctx_length is False
 
 
 def test_missing_chat_config_has_actionable_error() -> None:
