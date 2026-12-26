@@ -21,16 +21,16 @@ class Settings(BaseSettings):
     app_env: str = "dev"
 
     database_url: str = "postgresql+asyncpg://violet:violet_dev_password@localhost:5432/violet"
-    redis_url: str = "redis://localhost:6379/0"
 
-    minio_endpoint: str = "localhost:9000"
-    minio_access_key: str = "minioadmin"
-    minio_secret_key: str = "minioadmin"
-    minio_bucket: str = "violet-docs"
-    minio_secure: bool = False
+    # 对话模型（OpenAI 兼容 chat/completions）
+    chat_base_url: str = ""
+    chat_api_key: str = ""
+    chat_model: str = ""
 
-    jwt_secret: str = "dev-secret-change-me"
-    jwt_expire_minutes: int = 1440
+    # 向量模型（OpenAI 兼容 embeddings）
+    embed_base_url: str = ""
+    embed_api_key: str = ""
+    embed_model: str = ""
 
 
 @lru_cache

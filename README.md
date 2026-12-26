@@ -1,37 +1,35 @@
 # violet-rag
 
-多租户文档知识库问答服务：注册登录 → 上传文档 → 异步解析入库 → 混合检索 → 带引用的流式回答 → 评测看板。
+Agentic RAG 文档问答 Agent：上传文档 → LLM 自主决定「查不查 / 查什么 / 够不够 / 要不要重试」→ 带引用的流式回答 → 一键评测。
 
-> 状态：第 1 周（骨架搭建中）。当前仓库只有一个可运行的空壳：`/health` + 三个中间件的 compose 编排，
-> 业务功能逐一补上后这里会同步更新。
+> 状态：骨架阶段（第 1 天）。目前只有 `/health` 和 PostgreSQL(pgvector) 的 compose 编排，业务功能按
+> [docs/00-上下文与决策.md](docs/00-上下文与决策.md) 第 8 节的排期推进，完成一项更新一项。
 
 ## 技术栈
 
 | 层 | 选型 |
 |---|---|
-| 后端 | FastAPI（Python 3.11+） |
-| 前端 | Vue3 + Vite + Element Plus（待建） |
-| 元数据 / 向量 | PostgreSQL + pgvector |
-| 缓存 / 限流 | Redis |
-| 异步队列 | ARQ（第 2 周接入） |
-| 文件存储 | MinIO |
+| 后端 | FastAPI + SQLAlchemy 2.x (async) + asyncpg |
+| 存储 | PostgreSQL 17 + pgvector |
+| Agent | 自写 tool-calling 循环（OpenAI 兼容 function calling，不依赖 LangChain） |
 | 流式 | SSE |
-| 部署 | Docker Compose + Nginx（第 4 周） |
+| 前端 | 单页静态页面（原生 HTML + JS，由 FastAPI 托管） |
+| 部署 | Dockerfile + Docker Compose（app + db） |
 
 ## 目录结构
 
 ```
 violet-rag/
-├── backend/                 # FastAPI 后端
+├── backend/
 │   ├── app/
 │   │   ├── api/             # 路由（按资源分文件）
 │   │   ├── core/            # 配置等基础设施
 │   │   └── main.py          # 应用入口
 │   ├── tests/
 │   └── pyproject.toml
-├── docker/postgres/init/    # PostgreSQL 首次启动的初始化 SQL
-├── docs/                    # 设计文档与决策记录
-├── docker-compose.yml       # 本地开发中间件：PostgreSQL / Redis / MinIO
+├── docker/postgres/init/    # PostgreSQL 首次启动的初始化 SQL（启用 vector 扩展）
+├── docs/                    # 交接文档、决策记录
+├── docker-compose.yml       # 本地开发：PostgreSQL + pgvector
 └── .env.example             # 环境变量模板
 ```
 
@@ -41,11 +39,11 @@ violet-rag/
 
 ```powershell
 # 1. 环境变量
-Copy-Item .env.example .env
+Copy-Item .env.example .env      # 按需填 CHAT_* / EMBED_* 三组
 
-# 2. 起中间件（首次需要拉镜像）
+# 2. 起数据库
 docker compose up -d
-docker compose ps          # db / redis / minio 三个都是 healthy
+docker compose ps                # violet-db 显示 healthy
 
 # 3. 建虚拟环境并安装后端（在仓库根目录）
 python -m venv .venv
@@ -54,11 +52,8 @@ pip install -e ".\backend[dev]"
 
 # 4. 启动 API
 uvicorn app.main:app --reload
-# 打开 http://127.0.0.1:8000/health ，或 http://127.0.0.1:8000/docs
+# http://127.0.0.1:8000/health   http://127.0.0.1:8000/docs
 
 # 5. 跑测试
 pytest
 ```
-
-- MinIO 控制台：http://127.0.0.1:9001 （账号密码见 `.env`，默认 `minioadmin / minioadmin`）
-- 改端口或密码：只改 `.env`，`docker-compose.yml` 会自动读取
