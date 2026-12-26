@@ -2,7 +2,8 @@
 
 Agentic RAG 文档问答 Agent：上传文档 → LLM 自主决定「查不查 / 查什么 / 够不够 / 要不要重试」→ 带引用的流式回答 → 一键评测。
 
-> 状态：骨架阶段。目前只有 `/health`、PostgreSQL(pgvector) + Redis 的 compose 编排；业务功能按
+> 状态：骨架阶段。已有 `/health`、PostgreSQL(pgvector) + Redis 的 compose 编排，以及
+> **LangChain + LangGraph Agent 循环骨架**（`backend/app/agents/`，带 fake LLM 离线测试）；业务 API 与前端按
 > [docs/00-上下文与决策.md](docs/00-上下文与决策.md) 第 8 节的排期推进。
 
 ## 技术栈
@@ -22,6 +23,7 @@ Agentic RAG 文档问答 Agent：上传文档 → LLM 自主决定「查不查 /
 violet-rag/
 ├── backend/
 │   ├── app/
+│   │   ├── agents/          # LangChain/LangGraph Agent（StateGraph、tools、prompt、trace）
 │   │   ├── api/             # 路由（按资源分文件）
 │   │   ├── core/            # 配置等基础设施
 │   │   └── main.py          # 应用入口
