@@ -11,7 +11,7 @@ Agentic RAG 文档问答 Agent：上传文档 → LLM 自主决定「查不查 /
 |---|---|
 | 后端 | FastAPI + SQLAlchemy 2.x (async) + asyncpg + pydantic-settings |
 | 存储 | PostgreSQL 17 + pgvector；Redis（会话缓存 / 幂等锁） |
-| Agent | 自写 tool-calling 循环（OpenAI 兼容 function calling，不依赖 LangChain） |
+| Agent | LangChain（ChatOpenAI + bind_tools + @tool）+ LangGraph StateGraph 状态机编排 Agent 循环 |
 | 流式 | SSE |
 | 前端 | Vue3 + Vite + Vue Router + Pinia + Element Plus（四页面：登录 / 文档列表 / 上传管理 / 聊天） |
 | 部署 | Dockerfile + Docker Compose（app + db + redis）+ Nginx |
